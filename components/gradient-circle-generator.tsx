@@ -3,7 +3,7 @@
 import { useRef, useState, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Slider } from "@/components/ui/slider"
-import { Download, RotateCcw, Sparkles, Plus, X, GripVertical, ChevronDown, ChevronRight } from "lucide-react"
+import { Icon } from "@iconify/react"
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd"
 
 // Enhanced Multi-Color Gradient Generator
@@ -19,10 +19,13 @@ export default function GradientCircleGenerator() {
   const [focalY, setFocalY] = useState(30)
   const [blur, setBlur] = useState(8)
   const [presetName, setPresetName] = useState("Soft Tri-Color")
+  const [currentPreset, setCurrentPreset] = useState(null)
   const [size, setSize] = useState(400)
   const [colorsExpanded, setColorsExpanded] = useState(true)
   const [adjustmentsExpanded, setAdjustmentsExpanded] = useState(true)
   const [presetsExpanded, setPresetsExpanded] = useState(true)
+  const [history, setHistory] = useState([])
+  const [historyIndex, setHistoryIndex] = useState(-1)
   const svgRef = useRef(null)
 
   const presets = [
@@ -68,11 +71,13 @@ export default function GradientCircleGenerator() {
       fy: 20,
     },
     {
-      name: "Monochrome",
+      name: "Monochrome Elite",
       colors: [
         { id: "1", color: "#ffffff", position: 0 },
-        { id: "2", color: "#e6e9ef", position: 50 },
-        { id: "3", color: "#2c3e50", position: 100 },
+        { id: "2", color: "#f8f9fa", position: 20 },
+        { id: "3", color: "#e9ecef", position: 50 },
+        { id: "4", color: "#6c757d", position: 80 },
+        { id: "5", color: "#212529", position: 100 },
       ],
       fx: 45,
       fy: 45,
@@ -108,11 +113,12 @@ export default function GradientCircleGenerator() {
       fy: 40,
     },
     {
-      name: "Neon Glow",
+      name: "Neon Cyberpunk",
       colors: [
         { id: "1", color: "#ff006e", position: 0 },
-        { id: "2", color: "#8338ec", position: 50 },
-        { id: "3", color: "#3a86ff", position: 100 },
+        { id: "2", color: "#8338ec", position: 30 },
+        { id: "3", color: "#3a86ff", position: 60 },
+        { id: "4", color: "#06ffa5", position: 100 },
       ],
       fx: 60,
       fy: 20,
@@ -147,7 +153,7 @@ export default function GradientCircleGenerator() {
       fy: 35,
     },
     {
-      name: "Electric Blue",
+      name: "Electric Teal",
       colors: [
         { id: "1", color: "#667eea", position: 0 },
         { id: "2", color: "#764ba2", position: 100 },
@@ -176,16 +182,157 @@ export default function GradientCircleGenerator() {
       fx: 30,
       fy: 80,
     },
+    {
+      name: "Velvet Dreams",
+      colors: [
+        { id: "1", color: "#ee9ca7", position: 0 },
+        { id: "2", color: "#ffdde1", position: 50 },
+        { id: "3", color: "#a8e6cf", position: 100 },
+      ],
+      fx: 65,
+      fy: 35,
+    },
+    {
+      name: "Digital Noir",
+      colors: [
+        { id: "1", color: "#2c3e50", position: 0 },
+        { id: "2", color: "#34495e", position: 30 },
+        { id: "3", color: "#7f8c8d", position: 70 },
+        { id: "4", color: "#bdc3c7", position: 100 },
+      ],
+      fx: 25,
+      fy: 75,
+    },
+    {
+      name: "Tropical Sunset",
+      colors: [
+        { id: "1", color: "#ff7e5f", position: 0 },
+        { id: "2", color: "#feb47b", position: 25 },
+        { id: "3", color: "#86a8e7", position: 75 },
+        { id: "4", color: "#7f7fd5", position: 100 },
+      ],
+      fx: 40,
+      fy: 20,
+    },
+    {
+      name: "Lavender Mist",
+      colors: [
+        { id: "1", color: "#e8cbc0", position: 0 },
+        { id: "2", color: "#636fa4", position: 100 },
+      ],
+      fx: 55,
+      fy: 45,
+    },
+    {
+      name: "Fire & Ice",
+      colors: [
+        { id: "1", color: "#ff9a56", position: 0 },
+        { id: "2", color: "#ff6b95", position: 50 },
+        { id: "3", color: "#c44569", position: 100 },
+      ],
+      fx: 70,
+      fy: 30,
+    },
   ]
 
+  useEffect(() => {
+    setCurrentPreset(presets[0])
+    saveToHistory()
+  }, [])
+
+  function saveToHistory() {
+    const state = {
+      colors: [...colors],
+      focalX,
+      focalY,
+      blur,
+      presetName,
+      currentPreset,
+    }
+
+    const newHistory = history.slice(0, historyIndex + 1)
+    newHistory.push(state)
+
+    // Keep only last 20 states
+    if (newHistory.length > 20) {
+      newHistory.shift()
+    } else {
+      setHistoryIndex(historyIndex + 1)
+    }
+
+    setHistory(newHistory)
+  }
+
+  function undo() {
+    if (historyIndex > 0) {
+      const prevState = history[historyIndex - 1]
+      setColors(prevState.colors)
+      setFocalX(prevState.focalX)
+      setFocalY(prevState.focalY)
+      setBlur(prevState.blur)
+      setPresetName(prevState.presetName)
+      setCurrentPreset(prevState.currentPreset)
+      setHistoryIndex(historyIndex - 1)
+    }
+  }
+
+  function redo() {
+    if (historyIndex < history.length - 1) {
+      const nextState = history[historyIndex + 1]
+      setColors(nextState.colors)
+      setFocalX(nextState.focalX)
+      setFocalY(nextState.focalY)
+      setBlur(nextState.blur)
+      setPresetName(nextState.presetName)
+      setCurrentPreset(nextState.currentPreset)
+      setHistoryIndex(historyIndex + 1)
+    }
+  }
+
+  function copySettings() {
+    const settings = {
+      colors,
+      focalX,
+      focalY,
+      blur,
+    }
+    navigator.clipboard.writeText(JSON.stringify(settings, null, 2))
+  }
+
+  function randomizeColorsOnly() {
+    saveToHistory()
+    const randomColors = colors.map((color, i) => ({
+      ...color,
+      color:
+        "#" +
+        Math.floor(Math.random() * 16777215)
+          .toString(16)
+          .padStart(6, "0"),
+    }))
+    setColors(randomColors)
+    setPresetName("Custom Colors")
+    setCurrentPreset(null)
+  }
+
   function applyPreset(p) {
+    saveToHistory()
     setColors(p.colors.map((c, i) => ({ ...c, id: String(i + 1) })))
     setFocalX(p.fx)
     setFocalY(p.fy)
+    setBlur(p.blur)
     setPresetName(p.name)
+    setCurrentPreset(p)
+  }
+
+  function resetToCurrentPreset() {
+    if (currentPreset) {
+      saveToHistory()
+      applyPreset(currentPreset)
+    }
   }
 
   function addColor() {
+    saveToHistory()
     const newId = String(Math.max(...colors.map((c) => Number.parseInt(c.id))) + 1)
     const newPosition = colors.length > 0 ? Math.min(100, Math.max(...colors.map((c) => c.position)) + 20) : 50
     setColors([...colors, { id: newId, color: "#ff6b6b", position: newPosition }])
@@ -193,6 +340,7 @@ export default function GradientCircleGenerator() {
 
   function removeColor(id) {
     if (colors.length > 2) {
+      saveToHistory()
       setColors(colors.filter((c) => c.id !== id))
     }
   }
@@ -204,6 +352,7 @@ export default function GradientCircleGenerator() {
   function handleDragEnd(result) {
     if (!result.destination) return
 
+    saveToHistory()
     const items = Array.from(colors)
     const [reorderedItem] = items.splice(result.source.index, 1)
     items.splice(result.destination.index, 0, reorderedItem)
@@ -252,12 +401,11 @@ export default function GradientCircleGenerator() {
   }
 
   function randomizeGradient() {
-    // Generate 2-5 random colors
-    const numColors = Math.floor(Math.random() * 4) + 2 // 2-5 colors
+    saveToHistory()
+    const numColors = Math.floor(Math.random() * 4) + 2
     const randomColors = []
 
     for (let i = 0; i < numColors; i++) {
-      // Generate random hex color
       const randomColor =
         "#" +
         Math.floor(Math.random() * 16777215)
@@ -270,11 +418,8 @@ export default function GradientCircleGenerator() {
       })
     }
 
-    // Generate random focal points
-    const randomFx = Math.floor(Math.random() * 101) // 0-100
-    const randomFy = Math.floor(Math.random() * 101) // 0-100
-
-    // Generate random blur (0-20px)
+    const randomFx = Math.floor(Math.random() * 101)
+    const randomFy = Math.floor(Math.random() * 101)
     const randomBlur = Math.floor(Math.random() * 21)
 
     setColors(randomColors)
@@ -282,6 +427,7 @@ export default function GradientCircleGenerator() {
     setFocalY(randomFy)
     setBlur(randomBlur)
     setPresetName("Random Gradient")
+    setCurrentPreset(null)
   }
 
   useEffect(() => {
@@ -297,258 +443,348 @@ export default function GradientCircleGenerator() {
     return () => window.removeEventListener("resize", calculateSize)
   }, [])
 
-  return (
-    <div className="h-screen w-full flex">
-      {/* Left Panel - Controls */}
-      <div className="w-80 bg-gray-50 border-r border-gray-200 flex flex-col h-full">
-        <div className="p-4 border-b border-gray-200 bg-white">
-          <h1 className="text-lg font-semibold text-gray-900">Gradient Generator</h1>
-          <p className="text-xs text-gray-500 mt-1">Create professional gradient avatars</p>
+  function LightSpotPicker({ x, y, onPositionChange }) {
+    const [isDragging, setIsDragging] = useState(false)
+    const pickerRef = useRef(null)
+
+    const handleMouseDown = (e) => {
+      setIsDragging(true)
+      updatePosition(e)
+    }
+
+    const handleMouseMove = (e) => {
+      if (isDragging) {
+        updatePosition(e)
+      }
+    }
+
+    const handleMouseUp = () => {
+      setIsDragging(false)
+    }
+
+    const updatePosition = (e) => {
+      if (!pickerRef.current) return
+
+      const rect = pickerRef.current.getBoundingClientRect()
+      const newX = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100))
+      const newY = Math.max(0, Math.min(100, ((e.clientY - rect.top) / rect.height) * 100))
+
+      onPositionChange(Math.round(newX), Math.round(newY))
+    }
+
+    useEffect(() => {
+      if (isDragging) {
+        document.addEventListener("mousemove", handleMouseMove)
+        document.addEventListener("mouseup", handleMouseUp)
+        return () => {
+          document.removeEventListener("mousemove", handleMouseMove)
+          document.removeEventListener("mouseup", handleMouseUp)
+        }
+      }
+    }, [isDragging])
+
+    return (
+      <div className="space-y-2">
+        <div className="flex justify-between items-center">
+          <label className="text-xs font-medium text-gray-600">Light Spot Position</label>
+          <span className="text-xs text-gray-500 font-mono">
+            {x}%, {y}%
+          </span>
         </div>
+        <div
+          ref={pickerRef}
+          className="relative w-full h-24 bg-gray-100 border border-gray-200 rounded-md cursor-crosshair select-none"
+          onMouseDown={handleMouseDown}
+        >
+          {/* Grid lines for visual reference */}
+          <div className="absolute inset-0 opacity-20">
+            <div className="absolute left-1/3 top-0 w-px h-full bg-gray-300"></div>
+            <div className="absolute left-2/3 top-0 w-px h-full bg-gray-300"></div>
+            <div className="absolute top-1/3 left-0 w-full h-px bg-gray-300"></div>
+            <div className="absolute top-2/3 left-0 w-full h-px bg-gray-300"></div>
+          </div>
 
-        <div className="flex-1 overflow-y-auto">
-          <div className="p-3 space-y-1">
-            {/* Colors Section */}
-            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-              <button
-                onClick={() => setColorsExpanded(!colorsExpanded)}
-                className="w-full px-3 py-2.5 flex items-center justify-between text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
-              >
-                <span>Colors</span>
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      addColor()
-                    }}
-                    className="h-6 w-6 p-0 hover:bg-gray-100"
-                  >
-                    <Plus className="w-3 h-3" />
-                  </Button>
-                  {colorsExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
-                </div>
-              </button>
+          {/* Control point */}
+          <div
+            className={`absolute w-3 h-3 bg-orange-500 border-2 border-white rounded-full shadow-sm transform -translate-x-1/2 -translate-y-1/2 transition-transform ${
+              isDragging ? "scale-125" : "hover:scale-110"
+            }`}
+            style={{
+              left: `${x}%`,
+              top: `${y}%`,
+            }}
+          />
+        </div>
+      </div>
+    )
+  }
 
-              {colorsExpanded && (
-                <div className="px-3 pb-3 border-t border-gray-100">
-                  <DragDropContext onDragEnd={handleDragEnd}>
-                    <Droppable droppableId="colors">
-                      {(provided) => (
-                        <div {...provided.droppableProps} ref={provided.innerRef} className="space-y-2 mt-2">
-                          {colors.map((colorStop, index) => (
-                            <Draggable key={colorStop.id} draggableId={colorStop.id} index={index}>
-                              {(provided, snapshot) => (
-                                <div
-                                  ref={provided.innerRef}
-                                  {...provided.draggableProps}
-                                  className={`flex items-center gap-2 p-2 rounded-md transition-all ${
-                                    snapshot.isDragging
-                                      ? "bg-blue-50 shadow-md border border-blue-200"
-                                      : "hover:bg-gray-50"
-                                  }`}
-                                >
-                                  <div {...provided.dragHandleProps} className="cursor-grab active:cursor-grabbing">
-                                    <GripVertical className="w-3 h-3 text-gray-400" />
-                                  </div>
-                                  <input
-                                    value={colorStop.color}
-                                    onChange={(e) => updateColor(colorStop.id, "color", e.target.value)}
-                                    type="color"
-                                    className="w-8 h-6 rounded border border-gray-200 cursor-pointer"
-                                  />
-                                  <div className="flex-1">
-                                    <div className="text-xs font-medium text-gray-700">Color {index + 1}</div>
-                                    <div className="text-xs text-gray-500 font-mono">
-                                      {colorStop.color.toUpperCase()}
-                                    </div>
-                                  </div>
-                                  {colors.length > 2 && (
-                                    <Button
-                                      variant="ghost"
-                                      size="sm"
-                                      onClick={() => removeColor(colorStop.id)}
-                                      className="h-6 w-6 p-0 hover:bg-red-50 hover:text-red-600"
-                                    >
-                                      <X className="w-3 h-3" />
-                                    </Button>
-                                  )}
-                                </div>
-                              )}
-                            </Draggable>
-                          ))}
-                          {provided.placeholder}
-                        </div>
-                      )}
-                    </Droppable>
-                  </DragDropContext>
-                </div>
-              )}
-            </div>
-
-            {/* Adjustments Section */}
-            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-              <button
-                onClick={() => setAdjustmentsExpanded(!adjustmentsExpanded)}
-                className="w-full px-3 py-2.5 flex items-center justify-between text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
-              >
-                <span>Adjustments</span>
-                <div className="flex items-center gap-2">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      applyPreset(presets[0])
-                    }}
-                    className="h-6 w-6 p-0 hover:bg-gray-100"
-                  >
-                    <RotateCcw className="w-3 h-3" />
-                  </Button>
-                  {adjustmentsExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
-                </div>
-              </button>
-
-              {adjustmentsExpanded && (
-                <div className="px-3 pb-3 space-y-4 border-t border-gray-100 pt-3">
-                  <div className="space-y-2">
-                    <div className="flex justify-between items-center">
-                      <label className="text-xs font-medium text-gray-600">Light Spot X</label>
-                      <span className="text-xs text-gray-500 font-mono">{focalX}%</span>
-                    </div>
-                    <Slider
-                      value={[focalX]}
-                      onValueChange={(value) => setFocalX(value[0])}
-                      max={100}
-                      step={1}
-                      className="w-full"
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <div className="flex justify-between items-center">
-                      <label className="text-xs font-medium text-gray-600">Light Spot Y</label>
-                      <span className="text-xs text-gray-500 font-mono">{focalY}%</span>
-                    </div>
-                    <Slider
-                      value={[focalY]}
-                      onValueChange={(value) => setFocalY(value[0])}
-                      max={100}
-                      step={1}
-                      className="w-full"
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <div className="flex justify-between items-center">
-                      <label className="text-xs font-medium text-gray-600">Blur</label>
-                      <span className="text-xs text-gray-500 font-mono">{blur}px</span>
-                    </div>
-                    <Slider
-                      value={[blur]}
-                      onValueChange={(value) => setBlur(value[0])}
-                      min={0}
-                      max={24}
-                      step={1}
-                      className="w-full"
-                    />
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Presets Section */}
-            <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-              <button
-                onClick={() => setPresetsExpanded(!presetsExpanded)}
-                className="w-full px-3 py-2.5 flex items-center justify-between text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
-              >
-                <span>Presets</span>
-                {presetsExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
-              </button>
-
-              {presetsExpanded && (
-                <div className="px-3 pb-3 border-t border-gray-100">
-                  <div className="space-y-1 mt-2 max-h-64 overflow-y-auto">
-                    {presets.map((p) => (
-                      <button
-                        key={p.name}
-                        onClick={() => applyPreset(p)}
-                        className={`w-full flex items-center gap-2 p-2 rounded-md text-left transition-colors ${
-                          presetName === p.name
-                            ? "bg-blue-50 border border-blue-200 text-blue-900"
-                            : "hover:bg-gray-50 border border-transparent"
-                        }`}
-                      >
-                        <div
-                          className="w-5 h-5 rounded-full border border-gray-200 flex-shrink-0"
-                          style={{
-                            background: `radial-gradient(circle at ${p.fx}% ${p.fy}%, ${p.colors.map((c) => `${c.color} ${c.position}%`).join(", ")})`,
-                          }}
-                        />
-                        <span className="text-xs font-medium text-gray-700">{p.name}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* Export Actions */}
-            <div className="pt-2 space-y-2">
-              <Button onClick={() => exportPNG()} className="w-full gap-2 bg-blue-600 hover:bg-blue-700 text-white">
-                <Download className="w-4 h-4" />
-                Export PNG
-              </Button>
-              <Button
-                variant="outline"
-                onClick={randomizeGradient}
-                className="w-full gap-2 border-gray-200 hover:bg-gray-50 bg-transparent"
-              >
-                <Sparkles className="w-4 h-4" />
-                Surprise Me
-              </Button>
-            </div>
+  return (
+    <div className="h-screen w-full flex flex-col">
+      <div className="w-full bg-white border-b border-gray-200 px-4 py-2">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <h1 className="text-lg font-semibold text-gray-900">Gradient Generator</h1>
+            <p className="text-xs text-gray-500">Create professional gradient avatars</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={resetToCurrentPreset}
+              disabled={!currentPreset}
+              className="h-8 text-xs gap-1.5 border-gray-200 hover:bg-gray-50 bg-transparent"
+            >
+              <Icon icon="tabler:rotate-counterclockwise" className="w-3 h-3" />
+              Reset
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={undo}
+              disabled={historyIndex <= 0}
+              className="h-8 text-xs gap-1.5 border-gray-200 hover:bg-gray-50 bg-transparent"
+            >
+              <Icon icon="tabler:arrow-back-up" className="w-3 h-3" />
+              Undo
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={redo}
+              disabled={historyIndex >= history.length - 1}
+              className="h-8 text-xs gap-1.5 border-gray-200 hover:bg-gray-50"
+            >
+              <Icon icon="tabler:arrow-forward-up" className="w-3 h-3" />
+              Redo
+            </Button>
+            <Button
+              onClick={() => exportPNG()}
+              size="sm"
+              className="h-8 text-xs gap-1.5 bg-blue-600 hover:bg-blue-700 text-white"
+            >
+              <Icon icon="tabler:download" className="w-3 h-3" />
+              Export PNG
+            </Button>
+            <Button
+              variant="outline"
+              onClick={randomizeGradient}
+              size="sm"
+              className="h-8 text-xs gap-1.5 border-gray-200 hover:bg-gray-50 bg-transparent"
+            >
+              <Icon icon="tabler:sparkles" className="w-3 h-3" />
+              Surprise Me
+            </Button>
           </div>
         </div>
       </div>
 
-      {/* Right Panel - Full Viewport Preview */}
-      <div className="flex-1 flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 h-full">
-        <div className="flex flex-col items-center space-y-4">
-          <div style={{ width: size, height: size }} className="rounded-full overflow-hidden bg-transparent">
-            <svg
-              ref={svgRef}
-              width={size}
-              height={size}
-              viewBox={`0 0 ${size} ${size}`}
-              xmlns="http://www.w3.org/2000/svg"
-            >
-              <defs>
-                <radialGradient id="g" cx="50%" cy="50%" fx={`${focalX}%`} fy={`${focalY}%`} r="70%">
-                  {colors.map((colorStop, index) => (
-                    <stop
-                      key={colorStop.id}
-                      offset={`${(index / (colors.length - 1)) * 100}%`}
-                      stopColor={colorStop.color}
-                      stopOpacity="1"
+      <div className="flex flex-1">
+        <div className="w-80 bg-gray-50 border-r border-gray-200 flex flex-col h-full">
+          <div className="flex-1 overflow-y-auto">
+            <div className="p-3 space-y-1">
+              <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                <button
+                  onClick={() => setColorsExpanded(!colorsExpanded)}
+                  className="w-full px-3 py-2.5 flex items-center justify-between text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+                >
+                  <span>Colors</span>
+                  <div className="flex items-center gap-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        addColor()
+                      }}
+                      className="h-6 w-6 p-0 hover:bg-gray-100"
+                    >
+                      <Icon icon="tabler:plus" className="w-3 h-3" />
+                    </Button>
+                    {colorsExpanded ? (
+                      <Icon icon="tabler:chevron-down" className="w-4 h-4" />
+                    ) : (
+                      <Icon icon="tabler:chevron-right" className="w-4 h-4" />
+                    )}
+                  </div>
+                </button>
+
+                {colorsExpanded && (
+                  <div className="px-3 pb-3 border-t border-gray-100">
+                    <DragDropContext onDragEnd={handleDragEnd}>
+                      <Droppable droppableId="colors">
+                        {(provided) => (
+                          <div {...provided.droppableProps} ref={provided.innerRef} className="space-y-2 mt-2">
+                            {colors.map((colorStop, index) => (
+                              <Draggable key={colorStop.id} draggableId={colorStop.id} index={index}>
+                                {(provided, snapshot) => (
+                                  <div
+                                    ref={provided.innerRef}
+                                    {...provided.draggableProps}
+                                    className={`flex items-center gap-2 p-2 rounded-md transition-all ${
+                                      snapshot.isDragging
+                                        ? "bg-blue-50 shadow-md border border-blue-200"
+                                        : "hover:bg-gray-50"
+                                    }`}
+                                  >
+                                    <div {...provided.dragHandleProps} className="cursor-grab active:cursor-grabbing">
+                                      <Icon icon="tabler:grip-vertical" className="w-3 h-3 text-gray-400" />
+                                    </div>
+                                    <input
+                                      value={colorStop.color}
+                                      onChange={(e) => updateColor(colorStop.id, "color", e.target.value)}
+                                      type="color"
+                                      className="w-8 h-6 rounded border border-gray-200 cursor-pointer"
+                                    />
+                                    <div className="flex-1">
+                                      <div className="text-xs font-medium text-gray-700">Color {index + 1}</div>
+                                      <div className="text-xs text-gray-500 font-mono">
+                                        {colorStop.color.toUpperCase()}
+                                      </div>
+                                    </div>
+                                    {colors.length > 2 && (
+                                      <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => removeColor(colorStop.id)}
+                                        className="h-6 w-6 p-0 hover:bg-red-50 hover:text-red-600"
+                                      >
+                                        <Icon icon="tabler:x" className="w-3 h-3" />
+                                      </Button>
+                                    )}
+                                  </div>
+                                )}
+                              </Draggable>
+                            ))}
+                            {provided.placeholder}
+                          </div>
+                        )}
+                      </Droppable>
+                    </DragDropContext>
+                  </div>
+                )}
+              </div>
+
+              <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                <button
+                  onClick={() => setAdjustmentsExpanded(!adjustmentsExpanded)}
+                  className="w-full px-3 py-2.5 flex items-center justify-between text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+                >
+                  <span>Adjustments</span>
+                  {adjustmentsExpanded ? (
+                    <Icon icon="tabler:chevron-down" className="w-4 h-4" />
+                  ) : (
+                    <Icon icon="tabler:chevron-right" className="w-4 h-4" />
+                  )}
+                </button>
+
+                {adjustmentsExpanded && (
+                  <div className="px-3 pb-3 space-y-4 border-t border-gray-100 pt-3">
+                    <LightSpotPicker
+                      x={focalX}
+                      y={focalY}
+                      onPositionChange={(newX, newY) => {
+                        setFocalX(newX)
+                        setFocalY(newY)
+                      }}
                     />
-                  ))}
-                </radialGradient>
-                <clipPath id="circleClip">
-                  <circle cx={size / 2} cy={size / 2} r={size / 2} />
-                </clipPath>
-                <filter id="blur">
-                  <feGaussianBlur stdDeviation={blur / 2} />
-                </filter>
-              </defs>
-              <rect width="100%" height="100%" fill="white" fillOpacity="0" />
-              <g clipPath="url(#circleClip)" filter={blur > 0 ? "url(#blur)" : undefined}>
-                <circle className="shadow-none" cx={size / 2} cy={size / 2} r={size / 2} fill="url(#g)" />
-                <circle cx={size / 2} cy={size / 2} r={size / 2} fill="none" stroke="rgba(0,0,0,0.03)" />
-              </g>
-            </svg>
+
+                    <div className="space-y-2">
+                      <div className="flex justify-between items-center">
+                        <label className="text-xs font-medium text-gray-600">Blur</label>
+                        <span className="text-xs text-gray-500 font-mono">{blur}px</span>
+                      </div>
+                      <Slider
+                        value={[blur]}
+                        onValueChange={(value) => setBlur(value[0])}
+                        min={0}
+                        max={24}
+                        step={1}
+                        className="w-full"
+                      />
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
+                <button
+                  onClick={() => setPresetsExpanded(!presetsExpanded)}
+                  className="w-full px-3 py-2.5 flex items-center justify-between text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+                >
+                  <span>Presets</span>
+                  {presetsExpanded ? (
+                    <Icon icon="tabler:chevron-down" className="w-4 h-4" />
+                  ) : (
+                    <Icon icon="tabler:chevron-right" className="w-4 h-4" />
+                  )}
+                </button>
+
+                {presetsExpanded && (
+                  <div className="px-3 pb-3 border-t border-gray-100">
+                    <div className="space-y-1 mt-2 max-h-64 overflow-y-auto">
+                      {presets.map((p) => (
+                        <button
+                          key={p.name}
+                          onClick={() => applyPreset(p)}
+                          className={`w-full flex items-center gap-2 p-2 rounded-md text-left transition-colors ${
+                            presetName === p.name
+                              ? "bg-blue-50 border border-blue-200 text-blue-900"
+                              : "hover:bg-gray-50 border border-transparent"
+                          }`}
+                        >
+                          <div
+                            className="w-5 h-5 rounded-full border border-gray-200 flex-shrink-0"
+                            style={{
+                              background: `radial-gradient(circle at ${p.fx}% ${p.fy}%, ${p.colors.map((c) => `${c.color} ${c.position}%`).join(", ")})`,
+                            }}
+                          />
+                          <span className="text-xs font-medium text-gray-700">{p.name}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex-1 flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 h-full">
+          <div className="flex flex-col items-center space-y-4">
+            <div style={{ width: size, height: size }} className="rounded-full overflow-hidden bg-transparent">
+              <svg
+                ref={svgRef}
+                width={size}
+                height={size}
+                viewBox={`0 0 ${size} ${size}`}
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <defs>
+                  <radialGradient id="g" cx="50%" cy="50%" fx={`${focalX}%`} fy={`${focalY}%`} r="70%">
+                    {colors.map((colorStop, index) => (
+                      <stop
+                        key={colorStop.id}
+                        offset={`${(index / (colors.length - 1)) * 100}%`}
+                        stopColor={colorStop.color}
+                        stopOpacity="1"
+                      />
+                    ))}
+                  </radialGradient>
+                  <clipPath id="circleClip">
+                    <circle cx={size / 2} cy={size / 2} r={size / 2} />
+                  </clipPath>
+                  <filter id="blur">
+                    <feGaussianBlur stdDeviation={blur / 2} />
+                  </filter>
+                </defs>
+                <rect width="100%" height="100%" fill="white" fillOpacity="0" />
+                <g clipPath="url(#circleClip)" filter={blur > 0 ? "url(#blur)" : undefined}>
+                  <circle className="shadow-none" cx={size / 2} cy={size / 2} r={size / 2} fill="url(#g)" />
+                  <circle cx={size / 2} cy={size / 2} r={size / 2} fill="none" stroke="rgba(0,0,0,0.03)" />
+                </g>
+              </svg>
+            </div>
           </div>
         </div>
       </div>
