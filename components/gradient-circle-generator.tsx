@@ -447,24 +447,6 @@ export default function GradientCircleGenerator() {
     const [isDragging, setIsDragging] = useState(false)
     const pickerRef = useRef(null)
 
-    const handleMouseDown = (e) => {
-      e.preventDefault()
-      setIsDragging(true)
-      updatePosition(e)
-    }
-
-    const handleMouseMove = (e) => {
-      if (isDragging) {
-        e.preventDefault()
-        updatePosition(e)
-      }
-    }
-
-    const handleMouseUp = (e) => {
-      e.preventDefault()
-      setIsDragging(false)
-    }
-
     const updatePosition = (e) => {
       if (!pickerRef.current) return
 
@@ -475,18 +457,39 @@ export default function GradientCircleGenerator() {
       onPositionChange(Math.round(newX), Math.round(newY))
     }
 
+    const handleMouseDown = (e) => {
+      e.preventDefault()
+      e.stopPropagation()
+      setIsDragging(true)
+      updatePosition(e)
+
+      // Add event listeners immediately
+      document.addEventListener("mousemove", handleMouseMove, { passive: false })
+      document.addEventListener("mouseup", handleMouseUp, { passive: false })
+    }
+
+    const handleMouseMove = (e) => {
+      e.preventDefault()
+      e.stopPropagation()
+      updatePosition(e)
+    }
+
+    const handleMouseUp = (e) => {
+      e.preventDefault()
+      setIsDragging(false)
+
+      // Remove event listeners
+      document.removeEventListener("mousemove", handleMouseMove)
+      document.removeEventListener("mouseup", handleMouseUp)
+    }
+
     useEffect(() => {
-      if (isDragging) {
-        document.addEventListener("mousemove", handleMouseMove)
-        document.addEventListener("mouseup", handleMouseUp)
-        document.addEventListener("mouseleave", handleMouseUp)
-        return () => {
-          document.removeEventListener("mousemove", handleMouseMove)
-          document.removeEventListener("mouseup", handleMouseUp)
-          document.removeEventListener("mouseleave", handleMouseUp)
-        }
+      return () => {
+        // Cleanup on unmount
+        document.removeEventListener("mousemove", handleMouseMove)
+        document.removeEventListener("mouseup", handleMouseUp)
       }
-    }, [isDragging])
+    }, [])
 
     return (
       <div className="space-y-2">
@@ -498,27 +501,27 @@ export default function GradientCircleGenerator() {
         </div>
         <div
           ref={pickerRef}
-          className="relative w-full h-24 bg-gray-100 border border-gray-200 rounded-md cursor-crosshair select-none"
+          className="relative w-full h-24 bg-gray-50 border border-gray-200 rounded-lg cursor-crosshair select-none overflow-hidden"
           onMouseDown={handleMouseDown}
+          style={{ touchAction: "none" }}
         >
-          {/* Grid lines for visual reference */}
-          <div className="absolute inset-0 opacity-20">
-            <div className="absolute left-1/3 top-0 w-px h-full bg-gray-300"></div>
-            <div className="absolute left-2/3 top-0 w-px h-full bg-gray-300"></div>
-            <div className="absolute top-1/3 left-0 w-full h-px bg-gray-300"></div>
-            <div className="absolute top-2/3 left-0 w-full h-px bg-gray-300"></div>
+          <div className="absolute inset-0 opacity-30">
+            <div className="absolute left-1/4 top-0 w-px h-full bg-gray-300"></div>
+            <div className="absolute left-1/2 top-0 w-px h-full bg-gray-400"></div>
+            <div className="absolute left-3/4 top-0 w-px h-full bg-gray-300"></div>
+            <div className="absolute top-1/4 left-0 w-full h-px bg-gray-300"></div>
+            <div className="absolute top-1/2 left-0 w-full h-px bg-gray-400"></div>
+            <div className="absolute top-3/4 left-0 w-full h-px bg-gray-300"></div>
           </div>
 
-          {/* Control point */}
           <div
-            className={`absolute border-2 border-white rounded-full shadow-sm transform -translate-x-1/2 -translate-y-1/2 transition-transform bg-blue-500 h-4 w-4 cursor-grab active:cursor-grabbing ${
-              isDragging ? "scale-125" : "hover:scale-110"
+            className={`absolute border-2 border-white rounded-full shadow-lg transform -translate-x-1/2 -translate-y-1/2 transition-all duration-75 bg-blue-500 h-4 w-4 ${
+              isDragging ? "scale-125 shadow-xl" : "hover:scale-110 hover:shadow-md"
             }`}
             style={{
               left: `${x}%`,
               top: `${y}%`,
             }}
-            onMouseDown={handleMouseDown}
           />
         </div>
       </div>
@@ -531,7 +534,6 @@ export default function GradientCircleGenerator() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <h1 className="text-lg font-semibold text-gray-900">Gradient Avatar Generator</h1>
-            
           </div>
           <div className="flex items-center gap-2">
             <Button
@@ -539,30 +541,67 @@ export default function GradientCircleGenerator() {
               size="sm"
               onClick={resetToCurrentPreset}
               disabled={!currentPreset}
-              className="h-8 text-xs gap-1.5 border-gray-200 hover:bg-gray-50 bg-transparent"
+              className="h-8 w-8 p-0 border-gray-200 hover:bg-gray-50 bg-transparent"
             >
               <Icon icon="tabler:rotate-counterclockwise" className="w-3 h-3" />
-              Reset
             </Button>
             <Button
               variant="outline"
               size="sm"
               onClick={undo}
               disabled={historyIndex <= 0}
-              className="h-8 text-xs gap-1.5 border-gray-200 hover:bg-gray-50 bg-transparent"
+              className="h-8 w-8 p-0 border-gray-200 hover:bg-gray-50 bg-transparent"
             >
               <Icon icon="tabler:arrow-back-up" className="w-3 h-3" />
-              
             </Button>
             <Button
               variant="outline"
               size="sm"
               onClick={redo}
               disabled={historyIndex >= history.length - 1}
-              className="h-8 text-xs gap-1.5 border-gray-200 hover:bg-gray-50"
+              className="h-8 w-8 p-0 border-gray-200 hover:bg-gray-50"
             >
               <Icon icon="tabler:arrow-forward-up" className="w-3 h-3" />
-              
+            </Button>
+            <Button
+              variant="outline"
+              onClick={async () => {
+                if (!svgRef.current) return
+                const svg = svgRef.current
+                const serializer = new XMLSerializer()
+                const svgStr = serializer.serializeToString(svg)
+                const svgBlob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" })
+                const url = URL.createObjectURL(svgBlob)
+
+                const img = new Image()
+                img.crossOrigin = "anonymous"
+                img.onload = () => {
+                  const canvas = document.createElement("canvas")
+                  canvas.width = size * 2
+                  canvas.height = size * 2
+                  const ctx = canvas.getContext("2d")
+                  ctx.clearRect(0, 0, canvas.width, canvas.height)
+                  ctx.save()
+                  ctx.beginPath()
+                  ctx.arc(canvas.width / 2, canvas.height / 2, canvas.width / 2, 0, 2 * Math.PI)
+                  ctx.clip()
+                  ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+                  ctx.restore()
+                  canvas.toBlob((blob) => {
+                    if (blob) {
+                      navigator.clipboard.write([new ClipboardItem({ "image/png": blob })])
+                    }
+                  })
+                  URL.revokeObjectURL(url)
+                }
+                img.onerror = () => URL.revokeObjectURL(url)
+                img.src = url
+              }}
+              size="sm"
+              className="h-8 text-xs gap-1.5 border-gray-200 hover:bg-gray-50 bg-transparent"
+            >
+              <Icon icon="tabler:copy" className="w-3 h-3" />
+              Copy as PNG
             </Button>
             <Button
               onClick={() => exportPNG()}
@@ -695,19 +734,23 @@ export default function GradientCircleGenerator() {
                       }}
                     />
 
-                    <div className="space-y-2">
+                    <div className="space-y-3">
                       <div className="flex justify-between items-center">
                         <label className="text-xs font-medium text-gray-600">Blur</label>
-                        <span className="text-xs text-gray-500 font-mono">{blur}px</span>
+                        <span className="text-xs text-gray-500 font-mono bg-gray-100 px-2 py-0.5 rounded">
+                          {blur}px
+                        </span>
                       </div>
-                      <Slider
-                        value={[blur]}
-                        onValueChange={(value) => setBlur(value[0])}
-                        min={0}
-                        max={24}
-                        step={1}
-                        className="w-full"
-                      />
+                      <div className="px-1">
+                        <Slider
+                          value={[blur]}
+                          onValueChange={(value) => setBlur(value[0])}
+                          min={0}
+                          max={24}
+                          step={1}
+                          className="w-full"
+                        />
+                      </div>
                     </div>
                   </div>
                 )}
