@@ -448,17 +448,20 @@ export default function GradientCircleGenerator() {
     const pickerRef = useRef(null)
 
     const handleMouseDown = (e) => {
+      e.preventDefault()
       setIsDragging(true)
       updatePosition(e)
     }
 
     const handleMouseMove = (e) => {
       if (isDragging) {
+        e.preventDefault()
         updatePosition(e)
       }
     }
 
-    const handleMouseUp = () => {
+    const handleMouseUp = (e) => {
+      e.preventDefault()
       setIsDragging(false)
     }
 
@@ -476,9 +479,11 @@ export default function GradientCircleGenerator() {
       if (isDragging) {
         document.addEventListener("mousemove", handleMouseMove)
         document.addEventListener("mouseup", handleMouseUp)
+        document.addEventListener("mouseleave", handleMouseUp)
         return () => {
           document.removeEventListener("mousemove", handleMouseMove)
           document.removeEventListener("mouseup", handleMouseUp)
+          document.removeEventListener("mouseleave", handleMouseUp)
         }
       }
     }, [isDragging])
@@ -506,13 +511,14 @@ export default function GradientCircleGenerator() {
 
           {/* Control point */}
           <div
-            className={`absolute border-2 border-white rounded-full shadow-sm transform -translate-x-1/2 -translate-y-1/2 transition-transform bg-blue-500 h-4 w-4 ${
+            className={`absolute border-2 border-white rounded-full shadow-sm transform -translate-x-1/2 -translate-y-1/2 transition-transform bg-blue-500 h-4 w-4 cursor-grab active:cursor-grabbing ${
               isDragging ? "scale-125" : "hover:scale-110"
             }`}
             style={{
               left: `${x}%`,
               top: `${y}%`,
             }}
+            onMouseDown={handleMouseDown}
           />
         </div>
       </div>
