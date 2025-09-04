@@ -371,48 +371,72 @@ export default function GradientCircleGenerator() {
   }
 
   async function exportPNG(filename = `${presetName.replace(/\s+/g, "-").toLowerCase()}-gradient-avatar.png`) {
-    if (!svgRef.current) return
-    const svg = svgRef.current
-    const serializer = new XMLSerializer()
-    const svgStr = serializer.serializeToString(svg)
-    const svgBlob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" })
-    const url = URL.createObjectURL(svgBlob)
+    try {
+      if (!svgRef.current) {
+        toast.error("Export failed", {
+          description: "No image to export",
+          duration: 3000,
+        })
+        return
+      }
+      
+      const svg = svgRef.current
+      const serializer = new XMLSerializer()
+      const svgStr = serializer.serializeToString(svg)
+      const svgBlob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" })
+      const url = URL.createObjectURL(svgBlob)
 
-    const img = new Image()
-    img.crossOrigin = "anonymous"
-    img.onload = () => {
-      const canvas = document.createElement("canvas")
-      canvas.width = size * 2
-      canvas.height = size * 2
-      const ctx = canvas.getContext("2d")
-      ctx.clearRect(0, 0, canvas.width, canvas.height)
-      ctx.save()
-      ctx.beginPath()
-      ctx.arc(canvas.width / 2, canvas.height / 2, canvas.width / 2, 0, 2 * Math.PI)
-      ctx.clip()
-      ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-      ctx.restore()
-      const png = canvas.toDataURL("image/png")
-      const a = document.createElement("a")
-      a.href = png
-      a.download = filename
-      document.body.appendChild(a)
-      a.click()
-      a.remove()
-      URL.revokeObjectURL(url)
-      toast.success("Image exported!", {
-        description: `Your gradient avatar has been saved as ${filename}`,
-        duration: 3000,
-      })
-    }
-    img.onerror = () => {
-      URL.revokeObjectURL(url)
+      const img = new Image()
+      img.crossOrigin = "anonymous"
+      img.onload = () => {
+        try {
+          const canvas = document.createElement("canvas")
+          canvas.width = size * 2
+          canvas.height = size * 2
+          const ctx = canvas.getContext("2d")
+          ctx.clearRect(0, 0, canvas.width, canvas.height)
+          ctx.save()
+          ctx.beginPath()
+          ctx.arc(canvas.width / 2, canvas.height / 2, canvas.width / 2, 0, 2 * Math.PI)
+          ctx.clip()
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+          ctx.restore()
+          const png = canvas.toDataURL("image/png")
+          const a = document.createElement("a")
+          a.href = png
+          a.download = filename
+          document.body.appendChild(a)
+          a.click()
+          a.remove()
+          URL.revokeObjectURL(url)
+          toast.success("Image exported!", {
+            description: `Your gradient avatar has been saved as ${filename}`,
+            duration: 3000,
+          })
+        } catch (canvasError) {
+          console.error("Canvas error:", canvasError)
+          URL.revokeObjectURL(url)
+          toast.error("Export failed", {
+            description: "Error processing the image",
+            duration: 3000,
+          })
+        }
+      }
+      img.onerror = () => {
+        URL.revokeObjectURL(url)
+        toast.error("Export failed", {
+          description: "Error loading the image",
+          duration: 3000,
+        })
+      }
+      img.src = url
+    } catch (error) {
+      console.error("Export error:", error)
       toast.error("Export failed", {
-        description: "There was an error exporting the image",
+        description: "An unexpected error occurred",
         duration: 3000,
       })
     }
-    img.src = url
   }
 
   function randomizeGradient() {
@@ -620,47 +644,77 @@ export default function GradientCircleGenerator() {
             </Button>
             <Button
               variant="outline"
+              onClick={() => {
+                toast.success("Test toast!", {
+                  description: "If you see this, Sonner is working!",
+                  duration: 3000,
+                })
+              }}
+              size="sm"
+              className="h-8 text-xs gap-1.5 border-gray-200 hover:bg-gray-50 bg-transparent"
+            >
+              <Icon icon="tabler:check" className="w-3 h-3" />
+              Test Toast
+            </Button>
+            <Button
+              variant="outline"
               onClick={async () => {
-                if (!svgRef.current) return
-                const svg = svgRef.current
-                const serializer = new XMLSerializer()
-                const svgStr = serializer.serializeToString(svg)
-                const svgBlob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" })
-                const url = URL.createObjectURL(svgBlob)
+                try {
+                  if (!svgRef.current) return
+                  const svg = svgRef.current
+                  const serializer = new XMLSerializer()
+                  const svgStr = serializer.serializeToString(svg)
+                  const svgBlob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" })
+                  const url = URL.createObjectURL(svgBlob)
 
-                const img = new Image()
-                img.crossOrigin = "anonymous"
-                img.onload = () => {
-                  const canvas = document.createElement("canvas")
-                  canvas.width = size * 2
-                  canvas.height = size * 2
-                  const ctx = canvas.getContext("2d")
-                  ctx.clearRect(0, 0, canvas.width, canvas.height)
-                  ctx.save()
-                  ctx.beginPath()
-                  ctx.arc(canvas.width / 2, canvas.height / 2, canvas.width / 2, 0, 2 * Math.PI)
-                  ctx.clip()
-                  ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
-                  ctx.restore()
-                  canvas.toBlob((blob) => {
-                    if (blob) {
-                      navigator.clipboard.write([new ClipboardItem({ "image/png": blob })])
-                      toast.success("Copied to clipboard!", {
-                        description: "Your gradient avatar has been copied as PNG",
-                        duration: 3000,
-                      })
-                    }
-                  })
-                  URL.revokeObjectURL(url)
-                }
-                img.onerror = () => {
-                  URL.revokeObjectURL(url)
+                  const img = new Image()
+                  img.crossOrigin = "anonymous"
+                  img.onload = () => {
+                    const canvas = document.createElement("canvas")
+                    canvas.width = size * 2
+                    canvas.height = size * 2
+                    const ctx = canvas.getContext("2d")
+                    ctx.clearRect(0, 0, canvas.width, canvas.height)
+                    ctx.save()
+                    ctx.beginPath()
+                    ctx.arc(canvas.width / 2, canvas.height / 2, canvas.width / 2, 0, 2 * Math.PI)
+                    ctx.clip()
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+                    ctx.restore()
+                    canvas.toBlob(async (blob) => {
+                      if (blob) {
+                        try {
+                          await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })])
+                          toast.success("Copied to clipboard!", {
+                            description: "Your gradient avatar has been copied as PNG",
+                            duration: 3000,
+                          })
+                        } catch (clipboardError) {
+                          console.error("Clipboard error:", clipboardError)
+                          toast.error("Failed to copy image", {
+                            description: "Clipboard access denied or not supported",
+                            duration: 3000,
+                          })
+                        }
+                      }
+                    })
+                    URL.revokeObjectURL(url)
+                  }
+                  img.onerror = () => {
+                    URL.revokeObjectURL(url)
+                    toast.error("Failed to copy image", {
+                      description: "There was an error processing the image",
+                      duration: 3000,
+                    })
+                  }
+                  img.src = url
+                } catch (error) {
+                  console.error("Copy error:", error)
                   toast.error("Failed to copy image", {
-                    description: "There was an error copying the image to clipboard",
+                    description: "An unexpected error occurred",
                     duration: 3000,
                   })
                 }
-                img.src = url
               }}
               size="sm"
               className="h-8 text-xs gap-1.5 border-gray-200 hover:bg-gray-50 bg-transparent"
