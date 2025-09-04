@@ -506,7 +506,7 @@ export default function GradientCircleGenerator() {
 
           {/* Control point */}
           <div
-            className={`absolute w-3 h-3 bg-orange-500 border-2 border-white rounded-full shadow-sm transform -translate-x-1/2 -translate-y-1/2 transition-transform ${
+            className={`absolute border-2 border-white rounded-full shadow-sm transform -translate-x-1/2 -translate-y-1/2 transition-transform bg-blue-500 h-4 w-4 ${
               isDragging ? "scale-125" : "hover:scale-110"
             }`}
             style={{
@@ -524,8 +524,8 @@ export default function GradientCircleGenerator() {
       <div className="w-full bg-white border-b border-gray-200 px-4 py-2">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <h1 className="text-lg font-semibold text-gray-900">Gradient Generator</h1>
-            <p className="text-xs text-gray-500">Create professional gradient avatars</p>
+            <h1 className="text-lg font-semibold text-gray-900">Gradient Avatar Generator</h1>
+            
           </div>
           <div className="flex items-center gap-2">
             <Button
@@ -546,7 +546,7 @@ export default function GradientCircleGenerator() {
               className="h-8 text-xs gap-1.5 border-gray-200 hover:bg-gray-50 bg-transparent"
             >
               <Icon icon="tabler:arrow-back-up" className="w-3 h-3" />
-              Undo
+              
             </Button>
             <Button
               variant="outline"
@@ -556,7 +556,7 @@ export default function GradientCircleGenerator() {
               className="h-8 text-xs gap-1.5 border-gray-200 hover:bg-gray-50"
             >
               <Icon icon="tabler:arrow-forward-up" className="w-3 h-3" />
-              Redo
+              
             </Button>
             <Button
               onClick={() => exportPNG()}
