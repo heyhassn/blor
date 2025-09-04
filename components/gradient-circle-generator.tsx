@@ -1,8 +1,7 @@
 "use client"
 
-import { useRef, useState, useEffect } from "react"
+import { useRef, useState, useEffect, useCallback } from "react"
 import { Button } from "@/components/ui/button"
-import { Slider } from "@/components/ui/slider"
 import { Icon } from "@iconify/react"
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd"
 
@@ -457,39 +456,40 @@ export default function GradientCircleGenerator() {
       onPositionChange(Math.round(newX), Math.round(newY))
     }
 
+    const handleMouseMove = useCallback(
+      (e) => {
+        e.preventDefault()
+        e.stopPropagation()
+        updatePosition(e)
+      },
+      [onPositionChange],
+    )
+
+    const handleMouseUp = useCallback(
+      (e) => {
+        e.preventDefault()
+        setIsDragging(false)
+        document.removeEventListener("mousemove", handleMouseMove)
+        document.removeEventListener("mouseup", handleMouseUp)
+      },
+      [handleMouseMove],
+    )
+
     const handleMouseDown = (e) => {
       e.preventDefault()
       e.stopPropagation()
       setIsDragging(true)
       updatePosition(e)
-
-      // Add event listeners immediately
       document.addEventListener("mousemove", handleMouseMove, { passive: false })
       document.addEventListener("mouseup", handleMouseUp, { passive: false })
     }
 
-    const handleMouseMove = (e) => {
-      e.preventDefault()
-      e.stopPropagation()
-      updatePosition(e)
-    }
-
-    const handleMouseUp = (e) => {
-      e.preventDefault()
-      setIsDragging(false)
-
-      // Remove event listeners
-      document.removeEventListener("mousemove", handleMouseMove)
-      document.removeEventListener("mouseup", handleMouseUp)
-    }
-
     useEffect(() => {
       return () => {
-        // Cleanup on unmount
         document.removeEventListener("mousemove", handleMouseMove)
         document.removeEventListener("mouseup", handleMouseUp)
       }
-    }, [])
+    }, [handleMouseMove, handleMouseUp])
 
     return (
       <div className="space-y-2">
@@ -503,9 +503,9 @@ export default function GradientCircleGenerator() {
           ref={pickerRef}
           className="relative w-full h-24 bg-gray-50 border border-gray-200 rounded-lg cursor-crosshair select-none overflow-hidden"
           onMouseDown={handleMouseDown}
-          style={{ touchAction: "none" }}
+          style={{ touchAction: "none", userSelect: "none" }}
         >
-          <div className="absolute inset-0 opacity-30">
+          <div className="absolute inset-0 opacity-30 pointer-events-none">
             <div className="absolute left-1/4 top-0 w-px h-full bg-gray-300"></div>
             <div className="absolute left-1/2 top-0 w-px h-full bg-gray-400"></div>
             <div className="absolute left-3/4 top-0 w-px h-full bg-gray-300"></div>
@@ -515,8 +515,8 @@ export default function GradientCircleGenerator() {
           </div>
 
           <div
-            className={`absolute border-2 border-white rounded-full shadow-lg transform -translate-x-1/2 -translate-y-1/2 transition-all duration-75 bg-blue-500 h-4 w-4 ${
-              isDragging ? "scale-125 shadow-xl" : "hover:scale-110 hover:shadow-md"
+            className={`absolute border-2 border-white rounded-full shadow-lg transform -translate-x-1/2 -translate-y-1/2 transition-all duration-100 bg-blue-500 h-4 w-4 pointer-events-none ${
+              isDragging ? "scale-125 shadow-xl bg-blue-600" : "hover:scale-110 hover:shadow-md"
             }`}
             style={{
               left: `${x}%`,
@@ -737,19 +737,51 @@ export default function GradientCircleGenerator() {
                     <div className="space-y-3">
                       <div className="flex justify-between items-center">
                         <label className="text-xs font-medium text-gray-600">Blur</label>
-                        <span className="text-xs text-gray-500 font-mono bg-gray-100 px-2 py-0.5 rounded">
-                          {blur}px
-                        </span>
                       </div>
-                      <div className="px-1">
-                        <Slider
-                          value={[blur]}
-                          onValueChange={(value) => setBlur(value[0])}
-                          min={0}
-                          max={24}
-                          step={1}
-                          className="w-full"
-                        />
+                      <div className="flex items-center gap-3">
+                        <div className="flex-1 relative">
+                          <div className="h-8 bg-gray-100 border border-gray-200 rounded-lg px-3 flex items-center">
+                            <div className="relative flex-1">
+                              <div
+                                className="absolute h-1.5 bg-blue-500 rounded-full"
+                                style={{ width: `${(blur / 24) * 100}%` }}
+                              />
+                              <div className="h-1.5 bg-gray-300 rounded-full" />
+                              <div
+                                className="absolute w-5 h-5 bg-white border-2 border-blue-500 rounded-full shadow-lg transform -translate-x-1/2 -translate-y-1/2 cursor-pointer hover:scale-110 transition-transform top-1/2"
+                                style={{ left: `${(blur / 24) * 100}%` }}
+                                onMouseDown={(e) => {
+                                  e.preventDefault()
+                                  const slider = e.currentTarget.parentElement.parentElement
+                                  const rect = slider.getBoundingClientRect()
+
+                                  const handleMouseMove = (e) => {
+                                    const x = Math.max(0, Math.min(1, (e.clientX - rect.left - 12) / (rect.width - 24)))
+                                    setBlur(Math.round(x * 24))
+                                  }
+
+                                  const handleMouseUp = () => {
+                                    document.removeEventListener("mousemove", handleMouseMove)
+                                    document.removeEventListener("mouseup", handleMouseUp)
+                                  }
+
+                                  document.addEventListener("mousemove", handleMouseMove)
+                                  document.addEventListener("mouseup", handleMouseUp)
+                                }}
+                              />
+                            </div>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          <input
+                            type="number"
+                            value={blur}
+                            onChange={(e) => setBlur(Math.max(0, Number.parseInt(e.target.value) || 0))}
+                            className="w-12 h-8 text-xs text-center bg-white border border-gray-200 text-gray-900 rounded outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                            min="0"
+                          />
+                          <span className="text-xs text-gray-500">px</span>
+                        </div>
                       </div>
                     </div>
                   </div>
