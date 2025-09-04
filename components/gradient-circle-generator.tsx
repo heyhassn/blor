@@ -400,17 +400,11 @@ export default function GradientCircleGenerator() {
       a.click()
       a.remove()
       URL.revokeObjectURL(url)
-      toast.success("Image exported!", {
-        description: `Your gradient avatar has been saved as ${filename}`,
-        duration: 3000,
-      })
+      toast.success("Image exported!")
     }
     img.onerror = () => {
       URL.revokeObjectURL(url)
-      toast.error("Export failed", {
-        description: "There was an error exporting the image",
-        duration: 3000,
-      })
+      toast.error("Export failed")
     }
     img.src = url
   }
@@ -645,20 +639,14 @@ export default function GradientCircleGenerator() {
                   canvas.toBlob((blob) => {
                     if (blob) {
                       navigator.clipboard.write([new ClipboardItem({ "image/png": blob })])
-                      toast.success("Copied to clipboard!", {
-                        description: "Your gradient avatar has been copied as PNG",
-                        duration: 3000,
-                      })
+                      toast.success("Copied to clipboard!")
                     }
                   })
                   URL.revokeObjectURL(url)
                 }
                 img.onerror = () => {
                   URL.revokeObjectURL(url)
-                  toast.error("Failed to copy image", {
-                    description: "There was an error copying the image to clipboard",
-                    duration: 3000,
-                  })
+                  toast.error("Failed to copy image")
                 }
                 img.src = url
               }}
@@ -685,9 +673,9 @@ export default function GradientCircleGenerator() {
           <div className="flex-1 overflow-y-auto min-h-0">
             <div className="p-3 space-y-1">
               <div className="bg-white rounded-lg border border-gray-200">
-                <button
+                <div
                   onClick={() => setColorsExpanded(!colorsExpanded)}
-                  className="w-full px-3 py-2.5 flex items-center justify-between text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+                  className="w-full px-3 py-2.5 flex items-center justify-between text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer"
                 >
                   <span>Colors</span>
                   <div className="flex items-center gap-2">
@@ -708,7 +696,7 @@ export default function GradientCircleGenerator() {
                       <Icon icon="tabler:chevron-right" className="w-4 h-4" />
                     )}
                   </div>
-                </button>
+                </div>
 
                 {colorsExpanded && (
                   <div className="px-3 pb-3 border-t border-gray-100">
@@ -768,9 +756,9 @@ export default function GradientCircleGenerator() {
               </div>
 
               <div className="bg-white rounded-lg border border-gray-200">
-                <button
+                <div
                   onClick={() => setAdjustmentsExpanded(!adjustmentsExpanded)}
-                  className="w-full px-3 py-2.5 flex items-center justify-between text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+                  className="w-full px-3 py-2.5 flex items-center justify-between text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer"
                 >
                   <span>Adjustments</span>
                   {adjustmentsExpanded ? (
@@ -778,7 +766,7 @@ export default function GradientCircleGenerator() {
                   ) : (
                     <Icon icon="tabler:chevron-right" className="w-4 h-4" />
                   )}
-                </button>
+                </div>
 
                 {adjustmentsExpanded && (
                   <div className="px-3 pb-3 space-y-4 border-t border-gray-100 pt-3">
@@ -850,9 +838,9 @@ export default function GradientCircleGenerator() {
               </div>
 
               <div className="bg-white rounded-lg border border-gray-200 overflow-visible h-fit">
-                <button
+                <div
                   onClick={() => setPresetsExpanded(!presetsExpanded)}
-                  className="w-full px-3 py-2.5 flex items-center justify-between text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors"
+                  className="w-full px-3 py-2.5 flex items-center justify-between text-sm font-medium text-gray-700 hover:bg-gray-50 transition-colors cursor-pointer"
                 >
                   <span>Presets</span>
                   {presetsExpanded ? (
@@ -860,7 +848,7 @@ export default function GradientCircleGenerator() {
                   ) : (
                     <Icon icon="tabler:chevron-right" className="w-4 h-4" />
                   )}
-                </button>
+                </div>
 
                 {presetsExpanded && (
                   <div className="px-3 pb-3 border-t border-gray-100 h-fit">
