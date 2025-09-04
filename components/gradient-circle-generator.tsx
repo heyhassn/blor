@@ -4,6 +4,7 @@ import { useRef, useState, useEffect, useCallback } from "react"
 import { Button } from "@/components/ui/button"
 import { Icon } from "@iconify/react"
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd"
+import { toast } from "sonner"
 
 // Enhanced Multi-Color Gradient Generator
 // Full viewport design with multi-color gradient support
@@ -399,8 +400,18 @@ export default function GradientCircleGenerator() {
       a.click()
       a.remove()
       URL.revokeObjectURL(url)
+      toast.success("Image exported!", {
+        description: `Your gradient avatar has been saved as ${filename}`,
+        duration: 3000,
+      })
     }
-    img.onerror = () => URL.revokeObjectURL(url)
+    img.onerror = () => {
+      URL.revokeObjectURL(url)
+      toast.error("Export failed", {
+        description: "There was an error exporting the image",
+        duration: 3000,
+      })
+    }
     img.src = url
   }
 
@@ -634,11 +645,21 @@ export default function GradientCircleGenerator() {
                   canvas.toBlob((blob) => {
                     if (blob) {
                       navigator.clipboard.write([new ClipboardItem({ "image/png": blob })])
+                      toast.success("Copied to clipboard!", {
+                        description: "Your gradient avatar has been copied as PNG",
+                        duration: 3000,
+                      })
                     }
                   })
                   URL.revokeObjectURL(url)
                 }
-                img.onerror = () => URL.revokeObjectURL(url)
+                img.onerror = () => {
+                  URL.revokeObjectURL(url)
+                  toast.error("Failed to copy image", {
+                    description: "There was an error copying the image to clipboard",
+                    duration: 3000,
+                  })
+                }
                 img.src = url
               }}
               size="sm"
