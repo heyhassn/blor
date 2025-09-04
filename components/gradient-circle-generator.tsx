@@ -744,12 +744,12 @@ export default function GradientCircleGenerator() {
                             <div className="relative flex-1">
                               <div
                                 className="absolute h-1.5 bg-blue-500 rounded-full"
-                                style={{ width: `${(blur / 24) * 100}%` }}
+                                style={{ width: `${Math.min(100, (blur / 24) * 100)}%` }}
                               />
                               <div className="h-1.5 bg-gray-300 rounded-full" />
                               <div
                                 className="absolute w-5 h-5 bg-white border-2 border-blue-500 rounded-full shadow-lg transform -translate-x-1/2 -translate-y-1/2 cursor-pointer hover:scale-110 transition-transform top-1/2"
-                                style={{ left: `${(blur / 24) * 100}%` }}
+                                style={{ left: `${Math.min(100, (blur / 24) * 100)}%` }}
                                 onMouseDown={(e) => {
                                   e.preventDefault()
                                   const slider = e.currentTarget.parentElement.parentElement
