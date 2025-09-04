@@ -1,0 +1,62 @@
+{
+  "name": "Gradient Avatar Generator",
+  "short_name": "Gradient Avatar",
+  "description": "Create beautiful gradient avatars with customizable colors, patterns, and styles",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#000000",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "lang": "en",
+  "categories": ["productivity", "utilities", "graphics"],
+  "icons": [
+    {
+      "src": "/favicon/arctic-aurora-gradient-avatar.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon/forest-dream-gradient-avatar.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/favicon/peach-fuzz-gradient-avatar.png",
+      "sizes": "144x144",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon/tropical-sunset-gradient-avatar.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/favicon/random-gradient-gradient-avatar.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Gradient Avatar Generator Interface"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Generate Avatar",
+      "short_name": "Generate",
+      "description": "Quickly generate a new gradient avatar",
+      "url": "/",
+      "icons": [
+        {
+          "src": "/favicon/soft-tri-color-gradient-avatar (1).png",
+          "sizes": "96x96"
+        }
+      ]
+    }
+  ]
+}
