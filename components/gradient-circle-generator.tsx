@@ -19,12 +19,13 @@ export default function GradientCircleGenerator() {
   const [focalY, setFocalY] = useState(30)
   const [blur, setBlur] = useState(8)
   const [presetName, setPresetName] = useState("Soft Tri-Color")
-  const [currentPreset, setCurrentPreset] = useState(null)
+  const [currentPreset, setCurrentPreset] = useState<any>(null)
   const [size, setSize] = useState(400)
   const [colorsExpanded, setColorsExpanded] = useState(true)
   const [adjustmentsExpanded, setAdjustmentsExpanded] = useState(true)
   const [presetsExpanded, setPresetsExpanded] = useState(true)
-  const [history, setHistory] = useState([])
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false)
+  const [history, setHistory] = useState<any[]>([])
   const [historyIndex, setHistoryIndex] = useState(-1)
   const svgRef = useRef(null)
 
@@ -314,9 +315,9 @@ export default function GradientCircleGenerator() {
     setCurrentPreset(null)
   }
 
-  function applyPreset(p) {
+  function applyPreset(p: any) {
     saveToHistory()
-    setColors(p.colors.map((c, i) => ({ ...c, id: String(i + 1) })))
+    setColors(p.colors.map((c: any, i: number) => ({ ...c, id: String(i + 1) })))
     setFocalX(p.fx)
     setFocalY(p.fy)
     setBlur(p.blur)
@@ -338,23 +339,23 @@ export default function GradientCircleGenerator() {
     setColors([...colors, { id: newId, color: "#ff6b6b", position: newPosition }])
   }
 
-  function removeColor(id) {
+  function removeColor(id: string) {
     if (colors.length > 2) {
       saveToHistory()
       setColors(colors.filter((c) => c.id !== id))
     }
   }
 
-  function updateColor(id, field, value) {
+  function updateColor(id: string, field: string, value: any) {
     setColors(colors.map((c) => (c.id === id ? { ...c, [field]: value } : c)))
   }
 
-  function updateColorWithHistory(id, field, value) {
+  function updateColorWithHistory(id: string, field: string, value: any) {
     saveToHistory()
     updateColor(id, field, value)
   }
 
-  function handleDragEnd(result) {
+  function handleDragEnd(result: any) {
     if (!result.destination) return
 
     saveToHistory()
@@ -385,6 +386,7 @@ export default function GradientCircleGenerator() {
       canvas.width = size * 2
       canvas.height = size * 2
       const ctx = canvas.getContext("2d")
+      if (!ctx) return
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       ctx.save()
       ctx.beginPath()
@@ -411,7 +413,9 @@ export default function GradientCircleGenerator() {
 
   function randomizeGradient() {
     saveToHistory()
-    const numColors = Math.floor(Math.random() * 4) + 2
+    // 1:10 ratio - 10/11 times = 2 colors, 1/11 times = 3+ colors
+    const randomRatio = Math.floor(Math.random() * 11)
+    const numColors = randomRatio === 0 ? Math.floor(Math.random() * 3) + 3 : 2
     const randomColors = []
 
     for (let i = 0; i < numColors; i++) {
@@ -443,7 +447,7 @@ export default function GradientCircleGenerator() {
     const calculateSize = () => {
       if (typeof window !== "undefined") {
         const calculatedSize = Math.min(window.innerWidth * 0.4, window.innerHeight * 0.6, 400)
-        setSize(calculatedSize)
+          setSize(calculatedSize)
       }
     }
 
@@ -452,12 +456,12 @@ export default function GradientCircleGenerator() {
     return () => window.removeEventListener("resize", calculateSize)
   }, [])
 
-  function LightSpotPicker({ x, y, onPositionChange }) {
+  function LightSpotPicker({ x, y, onPositionChange }: { x: number; y: number; onPositionChange: (x: number, y: number) => void }) {
     const [isDragging, setIsDragging] = useState(false)
-    const pickerRef = useRef(null)
+    const pickerRef = useRef<HTMLDivElement>(null)
 
     const updatePosition = useCallback(
-      (e) => {
+      (e: any) => {
         if (!pickerRef.current) return
 
         const rect = pickerRef.current.getBoundingClientRect()
@@ -470,7 +474,7 @@ export default function GradientCircleGenerator() {
     )
 
     const handleMouseMove = useCallback(
-      (e) => {
+      (e: any) => {
         e.preventDefault()
         e.stopPropagation()
         if (isDragging) {
@@ -488,7 +492,7 @@ export default function GradientCircleGenerator() {
     }, [handleMouseMove])
 
     const handleMouseDown = useCallback(
-      (e) => {
+      (e: any) => {
         e.preventDefault()
         e.stopPropagation()
         setIsDragging(true)
@@ -499,12 +503,54 @@ export default function GradientCircleGenerator() {
       [updatePosition, handleMouseMove, handleMouseUp],
     )
 
+    const handleTouchStart = useCallback(
+      (e: any) => {
+        e.preventDefault()
+        e.stopPropagation()
+        setIsDragging(true)
+        const touch = e.touches[0]
+        const touchEvent = {
+          clientX: touch.clientX,
+          clientY: touch.clientY,
+        }
+        updatePosition(touchEvent)
+        document.addEventListener("touchmove", handleTouchMove, { passive: false })
+        document.addEventListener("touchend", handleTouchEnd)
+      },
+      [updatePosition],
+    )
+
+    const handleTouchMove = useCallback(
+      (e: any) => {
+        e.preventDefault()
+        e.stopPropagation()
+        if (isDragging) {
+          const touch = e.touches[0]
+          const touchEvent = {
+            clientX: touch.clientX,
+            clientY: touch.clientY,
+          }
+          updatePosition(touchEvent)
+        }
+      },
+      [isDragging, updatePosition],
+    )
+
+    const handleTouchEnd = useCallback(() => {
+      setIsDragging(false)
+      saveToHistory()
+      document.removeEventListener("touchmove", handleTouchMove)
+      document.removeEventListener("touchend", handleTouchEnd)
+    }, [handleTouchMove])
+
     useEffect(() => {
       return () => {
         document.removeEventListener("mousemove", handleMouseMove)
         document.removeEventListener("mouseup", handleMouseUp)
+        document.removeEventListener("touchmove", handleTouchMove)
+        document.removeEventListener("touchend", handleTouchEnd)
       }
-    }, [handleMouseMove, handleMouseUp])
+    }, [handleMouseMove, handleMouseUp, handleTouchMove, handleTouchEnd])
 
     return (
       <div className="space-y-3">
@@ -520,7 +566,7 @@ export default function GradientCircleGenerator() {
                   onPositionChange(value, y)
                 }}
                 onBlur={() => saveToHistory()}
-                className="w-12 h-6 text-xs text-center bg-white border border-gray-200 text-gray-900 rounded outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                className="w-14 h-8 sm:w-12 sm:h-6 text-xs text-center bg-white border border-gray-200 text-gray-900 rounded outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 touch-manipulation"
               />
               <span className="text-xs text-gray-500">%</span>
             </div>
@@ -533,7 +579,7 @@ export default function GradientCircleGenerator() {
                   onPositionChange(x, value)
                 }}
                 onBlur={() => saveToHistory()}
-                className="w-12 h-6 text-xs text-center bg-white border border-gray-200 text-gray-900 rounded outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                className="w-14 h-8 sm:w-12 sm:h-6 text-xs text-center bg-white border border-gray-200 text-gray-900 rounded outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 touch-manipulation"
               />
               <span className="text-xs text-gray-500">%</span>
             </div>
@@ -541,8 +587,9 @@ export default function GradientCircleGenerator() {
         </div>
         <div
           ref={pickerRef}
-          className="relative w-full border rounded-lg cursor-crosshair select-none h-40 border-neutral-200 bg-neutral-50"
+          className="relative w-full border rounded-lg cursor-crosshair select-none h-32 sm:h-40 border-neutral-200 bg-neutral-50"
           onMouseDown={handleMouseDown}
+          onTouchStart={handleTouchStart}
           style={{ touchAction: "none" }}
         >
           <div className="absolute inset-0 opacity-30 pointer-events-none">
@@ -570,12 +617,21 @@ export default function GradientCircleGenerator() {
 
   return (
     <div className="h-screen w-full flex flex-col overflow-hidden">
-      <div className="w-full bg-white border-b border-gray-200 px-4 py-2 flex-shrink-0">
+      <div className="w-full bg-white border-b border-gray-200 px-2 sm:px-4 py-2 flex-shrink-0">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <h1 className="text-lg font-semibold text-gray-900">Gradient Avatar Generator</h1>
+            <h1 className="text-sm sm:text-lg font-semibold text-gray-900 truncate">Gradient Avatar Generator</h1>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
+            {/* Mobile drawer toggle */}
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setMobileDrawerOpen(!mobileDrawerOpen)}
+              className="h-8 w-8 p-0 border-gray-200 hover:bg-gray-50 bg-transparent sm:hidden"
+            >
+              <Icon icon="tabler:settings" className="w-4 h-4" />
+            </Button>
             <Button
               variant="ghost"
               size="sm"
@@ -607,10 +663,10 @@ export default function GradientCircleGenerator() {
               variant="outline"
               onClick={randomizeGradient}
               size="sm"
-              className="h-8 text-xs gap-1.5 border-gray-200 hover:bg-gray-50 bg-transparent"
+              className="h-8 text-xs gap-1.5 border-gray-200 hover:bg-gray-50 bg-transparent hidden sm:flex"
             >
               <Icon icon="tabler:sparkles" className="w-3 h-3" />
-              Surprise Me
+              <span className="hidden md:inline">Surprise Me</span>
             </Button>
             <Button
               variant="outline"
@@ -629,6 +685,7 @@ export default function GradientCircleGenerator() {
                   canvas.width = size * 2
                   canvas.height = size * 2
                   const ctx = canvas.getContext("2d")
+                  if (!ctx) return
                   ctx.clearRect(0, 0, canvas.width, canvas.height)
                   ctx.save()
                   ctx.beginPath()
@@ -651,10 +708,10 @@ export default function GradientCircleGenerator() {
                 img.src = url
               }}
               size="sm"
-              className="h-8 text-xs gap-1.5 border-gray-200 hover:bg-gray-50 bg-transparent"
+              className="h-8 text-xs gap-1.5 border-gray-200 hover:bg-gray-50 bg-transparent hidden sm:flex"
             >
               <Icon icon="tabler:copy" className="w-3 h-3" />
-              Copy as PNG
+              <span className="hidden md:inline">Copy as PNG</span>
             </Button>
             <Button
               onClick={() => exportPNG()}
@@ -662,16 +719,16 @@ export default function GradientCircleGenerator() {
               className="h-8 text-xs gap-1.5 bg-blue-600 hover:bg-blue-700 text-white"
             >
               <Icon icon="tabler:download" className="w-3 h-3" />
-              Export PNG
+              <span className="hidden sm:inline">Export PNG</span>
             </Button>
           </div>
         </div>
       </div>
 
       <div className="flex flex-1 min-h-0">
-        <div className="w-80 bg-gray-50 border-r border-gray-200 flex flex-col h-full overflow-hidden">
+        <div className="w-full sm:w-80 bg-gray-50 border-r border-gray-200 flex flex-col h-full overflow-hidden">
           <div className="flex-1 overflow-y-auto min-h-0">
-            <div className="p-3 space-y-1">
+            <div className="p-2 sm:p-3 space-y-1">
               <div className="bg-white rounded-lg border border-gray-200">
                 <div
                   onClick={() => setColorsExpanded(!colorsExpanded)}
@@ -724,7 +781,7 @@ export default function GradientCircleGenerator() {
                                       onChange={(e) => updateColorWithHistory(colorStop.id, "color", e.target.value)}
                                       onBlur={() => saveToHistory()}
                                       type="color"
-                                      className="w-8 h-6 rounded border border-gray-200 cursor-pointer"
+                                      className="w-10 h-8 sm:w-8 sm:h-6 rounded border border-gray-200 cursor-pointer touch-manipulation"
                                     />
                                     <div className="flex-1">
                                       <div className="text-xs font-medium text-gray-700">Color {index + 1}</div>
@@ -773,7 +830,7 @@ export default function GradientCircleGenerator() {
                     <LightSpotPicker
                       x={focalX}
                       y={focalY}
-                      onPositionChange={(newX, newY) => {
+                      onPositionChange={(newX: number, newY: number) => {
                         setFocalX(newX)
                         setFocalY(newY)
                       }}
@@ -793,14 +850,15 @@ export default function GradientCircleGenerator() {
                               />
                               <div className="h-1.5 bg-gray-300 rounded-full" />
                               <div
-                                className="absolute w-5 h-5 bg-white border-2 border-blue-500 rounded-full shadow-lg transform -translate-x-1/2 -translate-y-1/2 cursor-pointer hover:scale-110 transition-transform top-1/2"
+                                className="absolute w-6 h-6 sm:w-5 sm:h-5 bg-white border-2 border-blue-500 rounded-full shadow-lg transform -translate-x-1/2 -translate-y-1/2 cursor-pointer hover:scale-110 transition-transform top-1/2 touch-manipulation"
                                 style={{ left: `${Math.min(100, (blur / 24) * 100)}%` }}
                                 onMouseDown={(e) => {
                                   e.preventDefault()
-                                  const slider = e.currentTarget.parentElement.parentElement
+                                  const slider = e.currentTarget.parentElement?.parentElement
+                                  if (!slider) return
                                   const rect = slider.getBoundingClientRect()
 
-                                  const handleMouseMove = (e) => {
+                                  const handleMouseMove = (e: any) => {
                                     const x = Math.max(0, Math.min(1, (e.clientX - rect.left - 12) / (rect.width - 24)))
                                     setBlur(Math.round(x * 24))
                                   }
@@ -813,6 +871,28 @@ export default function GradientCircleGenerator() {
 
                                   document.addEventListener("mousemove", handleMouseMove)
                                   document.addEventListener("mouseup", handleMouseUp)
+                                }}
+                                onTouchStart={(e) => {
+                                  e.preventDefault()
+                                  const slider = e.currentTarget.parentElement?.parentElement
+                                  if (!slider) return
+                                  const rect = slider.getBoundingClientRect()
+
+                                  const handleTouchMove = (e: any) => {
+                                    e.preventDefault()
+                                    const touch = e.touches[0]
+                                    const x = Math.max(0, Math.min(1, (touch.clientX - rect.left - 12) / (rect.width - 24)))
+                                    setBlur(Math.round(x * 24))
+                                  }
+
+                                  const handleTouchEnd = () => {
+                                    saveToHistory()
+                                    document.removeEventListener("touchmove", handleTouchMove)
+                                    document.removeEventListener("touchend", handleTouchEnd)
+                                  }
+
+                                  document.addEventListener("touchmove", handleTouchMove)
+                                  document.addEventListener("touchend", handleTouchEnd)
                                 }}
                               />
                             </div>
@@ -827,7 +907,7 @@ export default function GradientCircleGenerator() {
                               setBlur(Math.max(0, value))
                             }}
                             onBlur={() => saveToHistory()}
-                            className="w-12 h-8 text-xs text-center bg-white border border-gray-200 text-gray-900 rounded outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500"
+                            className="w-14 h-8 sm:w-12 sm:h-8 text-xs text-center bg-white border border-gray-200 text-gray-900 rounded outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 touch-manipulation"
                           />
                           <span className="text-xs text-gray-500">px</span>
                         </div>
@@ -857,7 +937,7 @@ export default function GradientCircleGenerator() {
                         <button
                           key={p.name}
                           onClick={() => applyPreset(p)}
-                          className={`w-full flex items-center gap-2 p-2 rounded-md text-left transition-colors ${
+                          className={`w-full flex items-center gap-2 p-3 sm:p-2 rounded-md text-left transition-colors touch-manipulation ${
                             presetName === p.name
                               ? "bg-blue-50 border border-blue-200 text-blue-900"
                               : "hover:bg-gray-50 border border-transparent"
@@ -880,8 +960,8 @@ export default function GradientCircleGenerator() {
           </div>
         </div>
 
-        <div className="flex-1 flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 min-h-0">
-          <div className="flex flex-col items-center space-y-4">
+        <div className="flex-1 flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100 min-h-0 p-4">
+          <div className="flex flex-col items-center space-y-4 w-full max-w-md">
             <div style={{ width: size, height: size }} className="rounded-full bg-transparent">
               <svg
                 ref={svgRef}
@@ -914,6 +994,74 @@ export default function GradientCircleGenerator() {
                   <circle cx={size / 2} cy={size / 2} r={size / 2} fill="none" stroke="rgba(0,0,0,0.03)" />
                 </g>
               </svg>
+        </div>
+
+            {/* Mobile action buttons */}
+            <div className="flex flex-col sm:hidden gap-2 w-full">
+              <div className="flex gap-2">
+                <Button
+                  variant="outline"
+                  onClick={randomizeGradient}
+                  size="sm"
+                  className="flex-1 text-xs gap-1.5 border-gray-200 hover:bg-gray-50 bg-transparent"
+                >
+                  <Icon icon="tabler:sparkles" className="w-3 h-3" />
+                  Surprise Me
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={async () => {
+                    if (!svgRef.current) return
+                    const svg = svgRef.current
+                    const serializer = new XMLSerializer()
+                    const svgStr = serializer.serializeToString(svg)
+                    const svgBlob = new Blob([svgStr], { type: "image/svg+xml;charset=utf-8" })
+                    const url = URL.createObjectURL(svgBlob)
+
+                    const img = new Image()
+                    img.crossOrigin = "anonymous"
+                    img.onload = () => {
+                      const canvas = document.createElement("canvas")
+                      canvas.width = size * 2
+                      canvas.height = size * 2
+                      const ctx = canvas.getContext("2d")
+                      if (!ctx) return
+                      ctx.clearRect(0, 0, canvas.width, canvas.height)
+                      ctx.save()
+                      ctx.beginPath()
+                      ctx.arc(canvas.width / 2, canvas.height / 2, canvas.width / 2, 0, 2 * Math.PI)
+                      ctx.clip()
+                      ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+                      ctx.restore()
+                      canvas.toBlob((blob) => {
+                        if (blob) {
+                          navigator.clipboard.write([new ClipboardItem({ "image/png": blob })])
+                          toast.success("Copied to clipboard!")
+                        }
+                      })
+                      URL.revokeObjectURL(url)
+                    }
+                    img.onerror = () => {
+                      URL.revokeObjectURL(url)
+                      toast.error("Failed to copy image")
+                    }
+                    img.src = url
+                  }}
+                  size="sm"
+                  className="flex-1 text-xs gap-1.5 border-gray-200 hover:bg-gray-50 bg-transparent"
+                >
+                  <Icon icon="tabler:copy" className="w-3 h-3" />
+                  Copy
+                </Button>
+              </div>
+              <Button
+                onClick={() => exportPNG()}
+                size="sm"
+                className="w-full text-xs gap-1.5 bg-blue-600 hover:bg-blue-700 text-white"
+              >
+                <Icon icon="tabler:download" className="w-3 h-3" />
+                Export PNG
+              </Button>
             </div>
           </div>
         </div>
