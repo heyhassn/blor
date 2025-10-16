@@ -1,11 +1,11 @@
 import type React from "react"
 import type { Metadata } from "next"
 import { Inter } from "next/font/google"
-import { Analytics } from "@vercel/analytics/next"
 import { Toaster } from "sonner"
 import "./globals.css"
 import { Suspense } from "react"
 import DynamicFavicon from "@/components/dynamic-favicon"
+import Script from "next/script"
 
 const inter = Inter({
   subsets: ["latin"],
@@ -39,14 +39,14 @@ export const metadata: Metadata = {
     address: false,
     telephone: false,
   },
-  metadataBase: new URL("https://gradient-avatar-generator.vercel.app"),
+  metadataBase: new URL("https://blor.pages.dev"),
   alternates: {
     canonical: "/",
   },
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://gradient-avatar-generator.vercel.app",
+    url: "https://blor.pages.dev",
     title: "Gradient Avatar Generator - Create Beautiful Custom Avatars",
     description: "Generate stunning gradient avatars with customizable colors and patterns. Perfect for social media, gaming, and digital profiles.",
     siteName: "Gradient Avatar Generator",
@@ -128,7 +128,11 @@ export default function RootLayout({
       <body className={`font-sans ${inter.variable}`}>
         <Suspense fallback={<div>Loading...</div>}>{children}</Suspense>
         <Toaster position="bottom-right" />
-        <Analytics />
+        <Script
+          src="https://static.cloudflareinsights.com/beacon.min.js"
+          data-cf-beacon='{"token": "your-cloudflare-beacon-token"}'
+          strategy="afterInteractive"
+        />
       </body>
     </html>
   )
